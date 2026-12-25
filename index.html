@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year With You</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        /* Soft Pastel Pink Theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at top, #fff0f5 0%, #ffd6e7 52%, #ffc2d4 100%);
+            color: #6b1d36;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Full-screen Canvas for Sparkles & Fireworks (never blocks clicks) */
+        #sky-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Light Glassmorphism Countdown Cards */
+        .time-card {
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(181, 52, 92, 0.22);
+            box-shadow: 0 10px 26px rgba(140, 33, 67, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            color: #8c2143;
+        }
+
+        .digit-pop {
+            animation: digitPop 0.28s ease-out;
+        }
+
+        @keyframes digitPop {
+            0% { transform: scale(1.12); color: #c93d68; }
+            100% { transform: scale(1); color: #8c2143; }
+        }
+
+        /* Shimmer Text */
+        .gold-shimmer {
+            background: linear-gradient(90deg, #8c2143 0%, #c93d68 32%, #d4af37 50%, #c93d68 68%, #8c2143 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3.6s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        /* 3D Treasure Chest Stage */
+        .chest-stage {
+            perspective: 1200px;
+            position: relative;
+            width: 280px;
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        @media (min-width: 640px) {
+            .chest-stage {
+                width: 340px;
+                height: 245px;
+            }
+        }
+
+        .chest-glow {
+            position: absolute;
+            width: 310px;
+            height: 210px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, rgba(181, 52, 92, 0.2) 50%, transparent 72%);
+            filter: blur(28px);
+            z-index: 0;
+            transition: transform 0.9s ease, opacity 0.9s ease;
+            pointer-events: none;
+        }
+
+        .chest-stage.is-open .chest-glow {
+            background: radial-gradient(circle, rgba(255, 226, 122, 0.85) 0%, rgba(255, 194, 212, 0.45) 55%, transparent 75%);
+            transform: scale(1.6);
+        }
+
+        .chest-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .chest-stage:not(.is-open) .chest-wrapper {
+            animation: chestFloat 4.2s ease-in-out infinite;
+        }
+
+        @keyframes chestFloat {
+            0%, 100% { transform: translateY(0px) rotateX(5deg); }
+            50% { transform: translateY(-9px) rotateX(0deg); }
+        }
+
+        /* Chest Lid (Flips Open in 3D) */
+        .chest-lid {
+            position: absolute;
+            top: 8px;
+            left: 0;
+            width: 100%;
+            height: 44%;
+            background: linear-gradient(180deg, #c93d68 0%, #a82e54 55%, #8c2143 100%);
+            border-radius: 36px 36px 6px 6px;
+            border: 3px solid #d4af37;
+            box-shadow:
+                inset 0 8px 18px rgba(255, 224, 178, 0.35),
+                inset 0 -6px 12px rgba(70, 12, 32, 0.45),
+                0 8px 18px rgba(107, 29, 54, 0.35);
+            transform-origin: center bottom;
+            transform-style: preserve-3d;
+            transition: transform 1.05s cubic-bezier(0.34, 1.32, 0.64, 1);
+            z-index: 4;
+            overflow: hidden;
+        }
+
+        /* Metallic Gold Bands */
+        .chest-band {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 24px;
+            background: linear-gradient(90deg, #8c6d1f 0%, #f9d976 42%, #d4af37 65%, #7a5c14 100%);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .chest-band.left { left: 16%; }
+        .chest-band.right { right: 16%; }
+
+        .chest-stage.is-open .chest-lid {
+            transform: rotateX(-122deg);
+            z-index: 1;
+        }
+
+        /* Golden Light Burst from inside Chest */
+        .light-burst {
+            position: absolute;
+            top: 38%;
+            left: 6%;
+            right: 6%;
+            height: 75px;
+            background: radial-gradient(ellipse at bottom, rgba(255, 240, 165, 0.95) 0%, rgba(255, 215, 0, 0.45) 45%, transparent 75%);
+            opacity: 0;
+            transform: translateY(15px) scaleY(0.4);
+            transform-origin: bottom center;
+            transition: opacity 0.8s ease 0.25s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .chest-stage.is-open .light-burst {
+            opacity: 1;
+            transform: translateY(-42px) scaleY(1.85);
+        }
+
+        /* Chest Base Body */
+        .chest-base {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 56%;
+            background: linear-gradient(180deg, #9e2a4f 0%, #8c2143 60%, #6b1632 100%);
+            border-radius: 6px 6px 14px 14px;
+            border: 3px solid #d4af37;
+            box-shadow:
+                0 22px 42px -10px rgba(107, 29, 54, 0.45),
+                inset 0 6px 12px rgba(255, 224, 178, 0.2),
+                inset 0 -8px 16px rgba(55, 10, 24, 0.45);
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .corner-bracket {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border: 3px solid #f5d061;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .corner-bl { bottom: 4px; left: 4px; border-top: 0; border-right: 0; border-radius: 0 0 0 8px; }
+        .corner-br { bottom: 4px; right: 4px; border-top: 0; border-left: 0; border-radius: 0 0 8px 0; }
+
+        /* Glowing Heart Lock Clasp */
+        .chest-lock {
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff0a8 0%, #f0c954 38%, #c99722 72%, #7a580f 100%);
+            border: 2px solid rgba(255, 246, 204, 0.9);
+            box-shadow:
+                0 6px 18px rgba(107, 29, 54, 0.55),
+                0 0 22px rgba(240, 201, 84, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+        }
+
+        .chest-stage:not(.is-open) .chest-lock {
+            animation: lockPulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes lockPulse {
+            0%, 100% { box-shadow: 0 6px 18px rgba(107, 29, 54, 0.55), 0 0 18px rgba(240, 201, 84, 0.55); }
+            50% { box-shadow: 0 6px 20px rgba(107, 29, 54, 0.55), 0 0 34px rgba(255, 232, 125, 0.95); }
+        }
+
+        .chest-stage.is-open .chest-lock {
+            transform: translate(-50%, -20%) scale(1.35) rotate(16deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Floating Showcase Overlay (Items Pop Up OUTSIDE the Chest) */
+        .treasure-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(255, 224, 235, 0.28);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        .treasure-overlay.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .treasure-panel {
+            position: relative;
+            width: 100%;
+            max-width: 1040px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: rgba(255, 247, 250, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 26px;
+            box-shadow:
+                0 28px 65px -12px rgba(107, 29, 54, 0.35),
+                0 0 0 1px rgba(255, 255, 255, 0.75) inset;
+            padding: 20px;
+            transform: translateY(20px) scale(0.95);
+            transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+
+        /* Prominent Top-Right Close Button on the Pop-Up Showcase */
+        .popup-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 60;
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(181, 52, 92, 0.25);
+            color: #8c2143;
+            font-size: 24px;
+            line-height: 1;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(107, 29, 54, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .popup-close-btn:hover {
+            background: #b5345c;
+            color: #fff5f8;
+            transform: scale(1.08);
+        }
+
+        @media (min-width: 640px) {
+            .treasure-panel {
+                padding: 28px;
+            }
+        }
+
+        .treasure-overlay.is-visible .treasure-panel {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Individual Bouncy Pop-Out Animation for Message, Video & Photos */
+        .pop-item {
+            opacity: 0;
+            transform: translateY(110px) scale(0.72);
+            transition:
+                opacity 0.6s ease,
+                transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .treasure-overlay.is-visible .pop-item {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .treasure-overlay.is-visible .pop-delay-1 { transition-delay: 0.12s; }
+        .treasure-overlay.is-visible .pop-delay-2 { transition-delay: 0.28s; }
+        .treasure-overlay.is-visible .pop-delay-3 { transition-delay: 0.44s; }
+
+        /* Polaroid Card Styling */
+        .polaroid {
+            background: #fffdfb;
+            padding: 10px 10px 26px 10px;
+            border-radius: 6px;
+            box-shadow: 0 10px 24px rgba(107, 29, 54, 0.16);
+            border: 1px solid rgba(181, 52, 92, 0.12);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .polaroid:hover {
+            transform: translateY(-5px) rotate(0deg) !important;
+            box-shadow: 0 18px 34px rgba(107, 29, 54, 0.24);
+        }
+
+        /* Control Buttons */
+        .control-btn {
+            background: rgba(158, 42, 79, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 224, 178, 0.6);
+            color: #fff5f8;
+            transition: all 0.25s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(181, 52, 92, 1);
+            border-color: rgba(255, 245, 204, 0.95);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(140, 33, 67, 0.32);
+        }
+
+        .modal-backdrop {
+            background: rgba(65, 16, 33, 0.65);
+            backdrop-filter: blur(6px);
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between min-h-screen px-4 py-7 sm:py-10 selection:bg-rose-700 selection:text-white">
+
+    <!-- Background Sparkles & Fireworks Canvas -->
+    <canvas id="sky-canvas"></canvas>
+
+    <!-- Header & Countdown Timer Section -->
+    <header class="relative z-10 w-full max-w-3xl text-center flex flex-col items-center">
+        <p id="status-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium tracking-widest uppercase bg-white/75 text-rose-900 border border-rose-300/70 mb-4 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span>
+            Locked Until &bull; Jan 1, 2027 &bull; 12:00 AM
+        </p>
+
+        <h1 id="main-heading" class="font-serif-elegant text-3xl sm:text-5xl font-bold tracking-tight text-rose-950 mb-6 drop-shadow-sm">
+            New Year <span class="gold-shimmer">2027</span> Treasure
+        </h1>
+
+        <!-- Countdown Grid -->
+        <div id="countdown-container" class="grid grid-cols-4 gap-2.5 sm:gap-5 w-full max-w-xl">
+            <div class="time-card rounded-2xl py-3 sm:py-4 px-2 flex flex-col items-center justify-center">
+                <span id="days" class="font-serif-elegant text-2xl sm:text-5xl font-bold tabular-nums leading-none">00</span>
+                <span class="text-[10px] sm:text-xs uppercase tracking-widest text-rose-800/80 mt-2">Days</span>
+            </div>
+            <div class="time-card rounded-2xl py-3 sm:py-4 px-2 flex flex-col items-center justify-center">
+                <span id="hours" class="font-serif-elegant text-2xl sm:text-5xl font-bold tabular-nums leading-none">00</span>
+                <span class="text-[10px] sm:text-xs uppercase tracking-widest text-rose-800/80 mt-2">Hours</span>
+            </div>
+            <div class="time-card rounded-2xl py-3 sm:py-4 px-2 flex flex-col items-center justify-center">
+                <span id="minutes" class="font-serif-elegant text-2xl sm:text-5xl font-bold tabular-nums leading-none">00</span>
+                <span class="text-[10px] sm:text-xs uppercase tracking-widest text-rose-800/80 mt-2">Minutes</span>
+            </div>
+            <div class="time-card rounded-2xl py-3 sm:py-4 px-2 flex flex-col items-center justify-center">
+                <span id="seconds" class="font-serif-elegant text-2xl sm:text-5xl font-bold tabular-nums leading-none">00</span>
+                <span class="text-[10px] sm:text-xs uppercase tracking-widest text-rose-800/80 mt-2">Seconds</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Centerpiece: 3D Treasure Chest & Revealed Contents -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-5xl my-10 sm:my-12">
+        <!-- 3D Chest -->
+        <div class="chest-stage" id="chest-stage">
+            <div class="chest-glow"></div>
+
+            <div class="chest-wrapper">
+                <!-- Golden Light Burst -->
+                <div class="light-burst"></div>
+
+                <!-- Chest Lid -->
+                <div class="chest-lid">
+                    <div class="chest-band left"></div>
+                    <div class="chest-band right"></div>
+                </div>
+
+                <!-- Chest Base -->
+                <div class="chest-base">
+                    <div class="chest-band left"></div>
+                    <div class="chest-band right"></div>
+                    <div class="corner-bracket corner-bl"></div>
+                    <div class="corner-bracket corner-br"></div>
+                </div>
+
+                <!-- Glowing Heart Lock -->
+                <div class="chest-lock" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-amber-950 drop-shadow-sm" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <p id="chest-caption" class="mt-6 text-xs sm:text-sm text-rose-900/80 font-medium tracking-wide text-center transition-opacity duration-500">
+            This treasure chest unlocks automatically at 12:00 AM on January 1, 2027.
+        </p>
+
+        <!-- Reopen button shown when chest is open and overlay is minimized -->
+        <button id="reopen-treasure-btn" type="button" class="hidden mt-6 control-btn text-xs sm:text-sm font-medium px-5 py-2.5 rounded-full flex items-center gap-2 cursor-pointer">
+            <span>&#127873;</span>
+            <span>Open Treasure Showcase</span>
+        </button>
+    </main>
+
+    <!-- Pop-Up Treasure Showcase OUTSIDE the Chest -->
+    <div id="treasure-reveal" class="treasure-overlay" aria-hidden="true">
+        <div class="treasure-panel">
+            <!-- Prominent Top-Right Close Button -->
+            <button id="minimize-treasure-btn" type="button" class="popup-close-btn" aria-label="Close pop-up showcase" title="Close &amp; view open chest">&times;</button>
+
+            <!-- Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pr-12">
+                <div>
+                    <h2 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-rose-950">
+                    Sa Huling Pahina ng Taon, Pagsibol ng Bagong Pahina
+                    </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="open-customize-btn" type="button" class="control-btn text-xs sm:text-sm font-medium px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+                        <span>&#9998;</span>
+                        <span>Customize</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Layout with Staggered Pop-Out Items -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+                <!-- 1. Heartfelt Message Card -->
+                <article class="pop-item pop-delay-1 lg:col-span-5 bg-white/90 backdrop-blur-md border border-amber-300/70 rounded-2xl p-6 sm:p-7 shadow-xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute inset-2.5 border border-amber-300/40 rounded-xl pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="text-amber-700 text-xs uppercase tracking-[0.22em] font-semibold mb-2">
+                            &#10022; January 1, 2027 &#10022;
+                        </div>
+                        <h3 id="card-title" class="font-serif-elegant text-2xl sm:text-3xl font-bold text-rose-950 mb-3">
+                            Happy New Year!
+                        </h3>
+                        <p id="card-message" class="text-sm sm:text-base text-rose-900/90 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+                    <div class="relative z-10 mt-5 pt-3 border-t border-amber-200/70 flex items-center justify-between gap-2">
+                        <p id="card-signature" class="font-serif-elegant italic text-amber-800 text-sm sm:text-base"></p>
+                        <span class="text-amber-500 text-lg" aria-hidden="true">&#10084;</span>
+                    </div>
+                </article>
+
+                <!-- 2. Video Player Card -->
+                <article class="pop-item pop-delay-2 lg:col-span-7 bg-white/90 backdrop-blur-md border border-rose-200/80 rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-serif-elegant text-xl sm:text-2xl font-bold text-rose-950">Special Video</h3>
+                        <label class="control-btn text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer">
+                            <span>+ Upload Video</span>
+                            <input id="quick-video-upload" type="file" accept="video/*" class="hidden">
+                        </label>
+                    </div>
+
+                    <div id="video-frame" class="w-full aspect-video rounded-xl overflow-hidden bg-rose-950/10 border border-rose-200 flex items-center justify-center relative">
+                        <video id="local-video" class="w-full h-full object-cover" controls playsinline preload="metadata"></video>
+                        <iframe id="embed-video" class="hidden w-full h-full" src="" title="New Year Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+                        <!-- Zero-CORS Offline Fallback Overlay -->
+                        <div id="video-fallback" class="hidden absolute inset-0 bg-gradient-to-br from-rose-200 via-pink-100 to-amber-100 flex flex-col items-center justify-center text-center p-5">
+                            <div class="w-12 h-12 rounded-full bg-rose-700 text-white flex items-center justify-center text-lg shadow-md mb-2">&#9654;</div>
+                            <p class="font-serif-elegant text-lg font-bold text-rose-950">Offline Preview Ready</p>
+                            <p class="text-xs text-rose-900/80 max-w-xs mt-1">
+                                Tap <strong>+ Upload Video</strong> above or open <strong>Customize</strong> to play any local MP4/WebM or YouTube link.
+                            </p>
+                        </div>
+                    </div>
+
+                    <p id="video-status-note" class="mt-2.5 text-[11px] text-rose-800/75 text-center">
+                        Default celebratory video loaded. Upload your own video anytime.
+                    </p>
+                </article>
+
+                <!-- 3. Polaroid Photo Gallery -->
+                <article class="pop-item pop-delay-3 lg:col-span-12 bg-white/85 backdrop-blur-md border border-rose-200/80 rounded-2xl p-5 sm:p-7 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h3 class="font-serif-elegant text-xl sm:text-2xl font-bold text-rose-950">Polaroid Memories</h3>
+                            <span class="text-xs text-rose-800/75">Tap any photo to view larger</span>
+                        </div>
+                        <label class="control-btn text-xs font-medium px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+                            <span>+ Add / Replace Photos</span>
+                            <input id="quick-photo-upload" type="file" accept="image/*" multiple class="hidden">
+                        </label>
+                    </div>
+                    <div id="photo-gallery" class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+                        <!-- Polaroids rendered via JS -->
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Right Controls -->
+    <footer class="relative z-20 w-full max-w-5xl flex items-center justify-end gap-3 mt-4">
+
+        <button id="reset-btn" type="button" class="control-btn hidden text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full flex items-center gap-2 cursor-pointer">
+            <span>&#8634;</span>
+            <span>Reset</span>
+        </button>
+    </footer>
+
+    <!-- Customize Chest Modal -->
+    <div id="customize-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-[#fff7fa] border border-rose-200 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 text-rose-950">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif-elegant text-2xl font-bold">Customize Chest</h3>
+                <button id="close-customize-btn" type="button" class="w-9 h-9 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 flex items-center justify-center cursor-pointer" aria-label="Close modal">&times;</button>
+            </div>
+
+            <form id="customize-form" class="space-y-4">
+                <div>
+                    <label for="input-title" class="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1">Card Title</label>
+                    <input id="input-title" type="text" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+
+                <div>
+                    <label for="input-message" class="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1">Message</label>
+                    <textarea id="input-message" rows="4" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
+                </div>
+
+                <div>
+                    <label for="input-signature" class="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1">Signature</label>
+                    <input id="input-signature" type="text" class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+
+                <div>
+                    <label for="input-photos" class="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1">Upload Photos (up to 3)</label>
+                    <input id="input-photos" type="file" accept="image/*" multiple class="w-full text-xs text-rose-900 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rose-700 file:text-white hover:file:bg-rose-800 cursor-pointer">
+                </div>
+
+                <div>
+                    <label for="input-video-file" class="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1">Upload Local Video (MP4 / WebM)</label>
+                    <input id="input-video-file" type="file" accept="video/*" class="w-full text-xs text-rose-900 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rose-700 file:text-white hover:file:bg-rose-800 cursor-pointer">
+                </div>
+
+                <div>
+                    <label for="input-video-url" class="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1">Or Paste Video URL (YouTube / MP4)</label>
+                    <input id="input-video-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="cancel-customize-btn" type="button" class="px-4 py-2 rounded-full text-sm font-medium bg-rose-100 text-rose-900 hover:bg-rose-200 cursor-pointer">Cancel</button>
+                    <button type="submit" class="control-btn px-5 py-2 rounded-full text-sm font-medium cursor-pointer">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Photo Lightbox Modal -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="relative max-w-2xl w-full bg-white rounded-2xl p-3 sm:p-4 shadow-2xl">
+            <button id="close-lightbox-btn" type="button" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-rose-800 text-white font-bold shadow-lg flex items-center justify-center cursor-pointer hover:bg-rose-700" aria-label="Close photo">&times;</button>
+            <img id="lightbox-img" src="" alt="Expanded memory" class="w-full max-h-[75vh] object-contain rounded-xl bg-rose-50">
+            <p id="lightbox-caption" class="text-center font-serif-elegant italic text-rose-900 mt-3 text-base"></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            // =========================================================================
+            // 0. EASY-TO-EDIT DEFAULTS
+            // =========================================================================
+            const makeSvgUri = (svg) => 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+
+            const DEFAULT_MESSAGE = {
+                title: 'Happy New Year!',
+                body: [
+                    'Hindi ko akalain na magtatapos ang taon na to na ikaw kasama ko at na siyang simula ng isang panibagong taon.',
+                    'Ikaw ang Simula at ang Wakas.',
+                    'Ikaw ang pinakamaganda at pinakamasayang araw ko.',
+                    'Hayaan mo akong ikwento kung paano ang ating mga naging simula, kung paano tayo umpisa, ang paglagpas natin sa mga bawat pagsubok at kung pano natin unti unting natutupad ang mga plano at pangarap nating dalawa sa pagwawakas ng taon na ito.',
+                    '',
+                    '(Simula) Nagsimula lang naman tayo sa isang Facebook Dating App, hindi ko naman ineexpect na makakausap kita don at hindi ko akalain na ikaw ang makakasama ko ngayon. Isang tanghaling asaran hanggang umabot na ito ng hapon, gabi at madaling araw.(Wakas)',
+                    '',
+                    '(Simula)Kinabukasan hindi ko din aakalain na magtutuloy tuloy ang ating usapan hanggang sa inaabot ng madaling araw at tila hindi natatapos ang ating kwentuhan, masaya tayo sa mga bagay na napagkakasunduan natin at ang mga bagay at mensahe na naipaparating natin sa isat isa . Ito ang isang gabing tila ayaw kong magtapos.(Wakas)',
+                    '',
+                    '(Simula)Tanghali noon at nakahanda na ang pagkain sa hapag kainan. Isang mensahe na lubos kong ikinagulat at hindi ko inaasahan na aayain moko na makipag kita. Hindi ako nagdalawang isip na puntahan ka kaya agad agad akong nagbihis at nagasikaso. Hindi alam kung sigurado pero hindi ako nagdalawang isip ng mga oras na iyon, kaya agad agad akong umalis ng bahay na may halong kaba at saya.(Wakas)',
+                    '',
+                    '(Simula) Dumating na ako SM non , kinakabahan at hindi ko alam ang aking gagawin sa mga oras na yun. Nung nagtagpo na tayong dalawa akala ko ay patay na ako sapagkat isang anghel ang nagpakita sakin nung araw na yun. Kumain tayo nagkwentuhan kahit na ang tahimik ko , isang nakakahiyang pangyayare at ang masaya nating paglalakad. Umuwi ako dala dala ang masayang ala ala ngunit may takot na baka hindi mo nako muling kausapin pa. (Wakas)',
+                    '',
+                    '(Simula)Eto ang pinaka masakit na simula, hindi ko aakalain na masasaktan ako sa sasabihin mo. Bigla kang umayaw sa hindi ko malaman na dahilan. Isang mensahe na hindi ko sukat akalain na maaapektuhan tayong dalawa ng sobra. Isang mensahe na dumurog ng tuluyan. Isang mensahe na nakapagpawala ng aking mga ngiti. (Wakas)',
+                    '',
+                    '(Simula) Masakit na simula na bumungad sa umaga na iyon, ang gumising ako na wala ang inaabangan kong mensahe mula sayo, ang sakit na hindi ko naman ginusto mangyare at nawala na ang mga nakasanayan ko. Ilang linggo lang tayong nagkausap pero halos sampung dekada ang sakit at bigat na ipinatong sakin. Ang hirap magsimula ng wala na ang dating nakasanayan. Hindi rin makatulog at tila natutuliro na hindi na malaman ang gagawin sa malamig na gabi. Unang gabi na hindi ka kausap. (Wakas)',
+                    '',
+                    '(Simula) Isang story sa instagram na may isang Sapatos. Ito ang simula ng panibago nating kwento. Isang Sapatos na pinangarap natin noon na tinupad ko parin. Isang mensahe sa Sapatos ang nagpabalik sa atin. Akala ko isang dare at prank lang ninyong magkakaibigan, kaya hindi ko muna ito binigyan pansin. Ngunit ikaw si Dra. Kristine S. Peria, RMT,MD (nickname na hindi ko inalis) kaya hindi kita kaya matiis. Sinubukan kong makipag usap sayo kahit na ako ay may takot. Isang gabi na malamig pa rin dahil sinadya ko ang matatagal na reply. (Wakas)',
+                    '',
+                    '(Simula)Isang umaga na unti unting bumabalik ang sigla na may halong takot at kaba. Hindi ako nagdalawang isip sumugal muli sayo. Pero sa pagkakataon na ito ipinakita ko na ang makapal kong mukha. Isang Sam na hindi na kayang mahiya. Sobrang saya ng araw na yun , isang araw na ayoko na matapos. Umuwi akong masaya at unti unti akong nabubuhayan muli.(Wakas)',
+                    '',
+                    '(Simula)Ang simula na may halong kaba at takot pero hindi dahil sa masasaktan ako ngunit para sa isang tanong at isang sagot na makakapag desisyon sa kapalaran nating dalawa. Gabi noon at kumakain tayo sa ossay , eto ang araw na tinanong kita kung maari kitang ligawan kahit na alam ko na ang sagot ngunit gusto ko lang marinig mula sa bibig mo , gusto kong makita ang bawat pagbukas ng iyong mga bibig habang sinasambit mo ang salitang OO, PWEDE o HINDI (pinoy henyo ang atake). Eto ang unang pagkakataon na kusa mo akong hinawakan at ang unang pagkapit mo sa aking mga braso. (Wakas)',
+                    '',
+                    '(Simula)Nagdecide tayo na magpunta sa ibang lugar bukod sa SM STA ROSA, sinubukan natin sa Robinson Gallillera South at manood ng sine , unang adventure ride natin non at ito rin ang araw na una akong sumandal ako sa iyong balikat at ang unang beses na nahawakan ang iyong mga malalambot na kamay. At ang unang pagtapak ko sa Calamba. Malayo pero hindi iyon naging hadlang para maihatid ka ng ligtas.(Wakas)',
+                    '',
+                    '(Simula) Eto ang araw na pinatunayan ko sa sarili kong mahal talaga kita. Malakas ang ulan at hangin signal no.2 , at baha na sa ilang lugar ngunit hindi ito ang naging dahilan at balakid para makita at makasama ka. Masaya ako na nakita kita at nasamahan sa pagasikaso mo ng passport. At ang unang photobooth nating dalawa. Doon ko napatunayan na kahit anong pagsubok pala ay kakayanin ko para lang makasama ka. Umuwi akong ligtas at masaya.(Wakas)',
+                    '',
+                    '(Simula) Sabado, July 18, ang araw na nakapagpagod sa atin na halos hindi ko na maigalaw ang aking mga tuhod at binti at parehas tayong nahihirapan nang lumakad. Napagdesisyunan natin na magpunta sa Binondo at dumiretso sa MOA, masaya ako dahil nakita ko ang kaibigan mo na isa sa naging dahilan ng pagpapatuloy natin. Malaki ang utang na loob ko kay Kyla. Kung hindi dahil sa kanya wala sana tayo at hindi tayo nandito sa sitwasyon na ito. (Wakas)',
+                    '',
+                    '(Simula) Isang araw na hindi ko inaasahan ang maipakilala sa pamilya mo. Kabado ako na para bang uminom ako ng 10 tasang kape na kahit hindi naman, masaya ako na nakilala ko sila at ang mga kaibigan mo. Ang buwan na kung saan naranasan natin ang lahat. Away , Saya , Lungkot, Kaba, Takot at Sakit. Eto ang buwan na pinaka espesyal para sa akin bukod sa ito ang buwan ng iyong kapanganakan ay dito natin napiling simulan ang lahat. 18 ang isa naging paborito kong numero at hindi lang ito basta numero sa kalendaryo dahil dito natin piniling simulan ang pagbibilang ng mga buwan na magkasama tayo. Masaya ako kapag naalala ko ang buwan ng Augosto dahil dito ko mas naramdaman na binubuksan mo ang pintuan ng mundo mo para sakin. (Wakas)',
+                    '',
+                    '(Simula) Hanggang sa magtuloy tuloy na natin natutupad ang mga pangarap at mga napagpaplanuhan natin para sa isat isa.',
+                    'National Museum - Ito ang lugar na kung tawagin ko para sa sarili ko na land of my promise. Isang pangako na kailanman ay hindi ko pwedeng sirain , isang babae lang ang gusto ko na makasama sa pagparoon ko sa lugar ng pangako. Masaya ako na ikaw ang babaeng iyon.',
+                    'Ocean Park - Asul na lugar at naglalakihang ibat ibang klase ng isda. Habang pinagmamasdan kita , nasabi ko sa sarili ko na hindi lang dapat dito kita maidala hindi sapat na hanggang dito lang tayo unti unti natin lilibutin ang mga lugar sa Pilipinas hanggang sa makaalis tayo ng bansa.',
+                    'Tagaytay - Peoples Park, Picnic Grove at Bulalo , before incident pa natin to napagplanuhan but look love sabay natin to natupad tayong dalawa mismo. Isang usapan na pinangarap lang natin noon na tinupad nating dalawa.',
+                    'Disney on Ice - dito ko napagtanto love na mas lumalalim pa ang pagmamahal ko sayo hindi ko lubos maisip na dito ako nagsimula mag imagine ng isang masayang pamilya tayo. Kasama ang mga anak natin sa hinaharap at masaya natin silang pinagmamasdan suot ng mga paborito nilang custome. Salamat at naipakilala mo sakin ang halaga ng isang masayang pamilya na buo na hindi ko naranasan kailanman. (Wakas)',
+                    '',
+                    'Lahat ng yan love nangyare lamang sa taong 2026',
+                    'Madami pa tayong goals na dapat natin maabot, hindi man biglaan pero kahit papaano ay hindi tayo napag iiwanan, masaya ako na ikaw ang dumating sa buhay ko. At sisiguraduhin kong matatapos lamang ang mga taon pero ang pagmamahal ko sayo ay kailan man hindi magwawakas.',
+                    'Masaya ako na ang dati ko lang kausap sa chat ay ngayon naging bahagi at isang malaking parte na ng buhay ko.',
+                    'Ngayon ang WAKAS ng taon at ang SIMULA ng isang panibagong taon na makakasama ka muli. Labing dalawang Buwan ulit tayo gagawa ng masasayang ala-ala para sa isat isa. ',
+                    '',
+                    'I love you so much ❤️'
+                ].join('\n'),
+                signature: 'Love Samsam, ❤️'
+            };
+
+            const FALLBACK_PHOTO = makeSvgUri(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">' +
+                '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#ffd6e7"/><stop offset="55%" stop-color="#ff9ebc"/><stop offset="100%" stop-color="#b5345c"/>' +
+                '</linearGradient></defs>' +
+                '<rect width="600" height="450" fill="url(#g1)"/>' +
+                '<text x="300" y="235" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#fff0f5">Photo Memory</text>' +
+                '</svg>'
+            );
+
+            const DEFAULT_PHOTOS = [
+                {
+                    src: '1.jpg',
+                    caption: '🌙Our First Photobooth🌙',
+                    rotate: '-rotate-2'
+                },
+                {
+                    src: '5.jpg',
+                    caption: '✨2nd Photobooth✨',
+                    rotate: 'rotate-1'
+                },
+                {
+                    src: 'binondo.jpg',
+                    caption: '❤️Favoutite Photobooth ❤️',
+                    rotate: '-rotate-1'
+                }
+            ];
+
+            const DEFAULT_VIDEO_URL = 'us.mp4';
+            const DEFAULT_VIDEO_POSTER = makeSvgUri(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">' +
+                '<defs><linearGradient id="vp" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#ffc2d4"/><stop offset="100%" stop-color="#9e2a4f"/>' +
+                '</linearGradient></defs>' +
+                '<rect width="800" height="450" fill="url(#vp)"/>' +
+                '<circle cx="400" cy="225" r="52" fill="#fff0f5" opacity="0.92"/>' +
+                '<polygon points="386,198 386,252 432,225" fill="#8c2143"/>' +
+                '<text x="400" y="330" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fff0f5">Press Play &bull; New Year 2027</text>' +
+                '</svg>'
+            );
+
+            // =========================================================================
+            // 1. DOM REFERENCES & STATE
+            // =========================================================================
+            const TARGET_DATE = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+
+            const statusBadge = document.getElementById('status-badge');
+            const mainHeading = document.getElementById('main-heading');
+            const chestStage = document.getElementById('chest-stage');
+            const chestCaption = document.getElementById('chest-caption');
+            const treasureReveal = document.getElementById('treasure-reveal');
+            const minimizeTreasureBtn = document.getElementById('minimize-treasure-btn');
+            const reopenTreasureBtn = document.getElementById('reopen-treasure-btn');
+
+            const previewBtn = document.getElementById('preview-btn');
+            const resetBtn = document.getElementById('reset-btn');
+
+            const cardTitle = document.getElementById('card-title');
+            const cardMessage = document.getElementById('card-message');
+            const cardSignature = document.getElementById('card-signature');
+
+            const galleryEl = document.getElementById('photo-gallery');
+            const quickPhotoUpload = document.getElementById('quick-photo-upload');
+
+            const localVideo = document.getElementById('local-video');
+            const embedVideo = document.getElementById('embed-video');
+            const videoFallback = document.getElementById('video-fallback');
+            const videoStatusNote = document.getElementById('video-status-note');
+            const quickVideoUpload = document.getElementById('quick-video-upload');
+
+            const customizeModal = document.getElementById('customize-modal');
+            const openCustomizeBtn = document.getElementById('open-customize-btn');
+            const closeCustomizeBtn = document.getElementById('close-customize-btn');
+            const cancelCustomizeBtn = document.getElementById('cancel-customize-btn');
+            const customizeForm = document.getElementById('customize-form');
+
+            const inputTitle = document.getElementById('input-title');
+            const inputMessage = document.getElementById('input-message');
+            const inputSignature = document.getElementById('input-signature');
+            const inputPhotos = document.getElementById('input-photos');
+            const inputVideoFile = document.getElementById('input-video-file');
+            const inputVideoUrl = document.getElementById('input-video-url');
+
+            const lightboxModal = document.getElementById('lightbox-modal');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const closeLightboxBtn = document.getElementById('close-lightbox-btn');
+
+            let isCelebrating = false;
+            let isPreviewMode = false;
+            let fireworkInterval = null;
+            let lastValues = { d: '', h: '', m: '', s: '' };
+            let photos = DEFAULT_PHOTOS.map((p) => ({ src: p.src, caption: p.caption, rotate: p.rotate }));
+            let activeObjectUrls = [];
+
+            const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+
+            function setDigit(el, val, key) {
+                if (!el) return;
+                const formatted = pad(val);
+                if (lastValues[key] !== formatted) {
+                    el.textContent = formatted;
+                    el.classList.remove('digit-pop');
+                    void el.offsetWidth;
+                    el.classList.add('digit-pop');
+                    lastValues[key] = formatted;
+                }
+            }
+
+            // =========================================================================
+            // 2. PHOTO GALLERY & LIGHTBOX
+            // =========================================================================
+            function renderGallery() {
+                if (!galleryEl) return;
+                galleryEl.innerHTML = '';
+                photos.forEach((photo) => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'polaroid text-left cursor-pointer ' + photo.rotate;
+
+                    const imgWrap = document.createElement('div');
+                    imgWrap.className = 'w-full aspect-[4/3] overflow-hidden rounded-sm bg-rose-50';
+
+                    const img = document.createElement('img');
+                    img.src = photo.src;
+                    img.alt = photo.caption;
+                    img.className = 'w-full h-full object-cover';
+                    img.onerror = function () {
+                        this.onerror = null;
+                        this.src = FALLBACK_PHOTO;
+                    };
+
+                    const cap = document.createElement('p');
+                    cap.className = 'mt-2.5 text-center font-serif-elegant italic text-sm text-rose-900 truncate';
+                    cap.textContent = photo.caption;
+
+                    imgWrap.appendChild(img);
+                    card.appendChild(imgWrap);
+                    card.appendChild(cap);
+
+                    card.addEventListener('click', () => {
+                        if (!lightboxModal || !lightboxImg || !lightboxCaption) return;
+                        lightboxImg.src = photo.src;
+                        lightboxCaption.textContent = photo.caption;
+                        lightboxModal.classList.remove('hidden');
+                    });
+
+                    galleryEl.appendChild(card);
+                });
+            }
+
+            function handlePhotoFiles(fileList) {
+                if (!fileList || fileList.length === 0) return;
+                try {
+                    const rotations = ['-rotate-2', 'rotate-1', '-rotate-1'];
+                    const selected = Array.from(fileList).slice(0, 3);
+                    photos = selected.map((file, idx) => {
+                        const url = URL.createObjectURL(file);
+                        activeObjectUrls.push(url);
+                        return {
+                            src: url,
+                            caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 28) || ('Memory ' + (idx + 1)),
+                            rotate: rotations[idx % rotations.length]
+                        };
+                    });
+                    renderGallery();
+                } catch (err) {
+                    console.error('Error loading photos:', err);
+                }
+            }
+
+            if (quickPhotoUpload) {
+                quickPhotoUpload.addEventListener('change', () => handlePhotoFiles(quickPhotoUpload.files));
+            }
+
+            if (closeLightboxBtn) {
+                closeLightboxBtn.addEventListener('click', () => lightboxModal.classList.add('hidden'));
+            }
+            if (lightboxModal) {
+                lightboxModal.addEventListener('click', (e) => {
+                    if (e.target === lightboxModal) lightboxModal.classList.add('hidden');
+                });
+            }
+
+            // =========================================================================
+            // 3. VIDEO HANDLING (LOCAL UPLOAD, URL, & OFFLINE FALLBACK)
+            // =========================================================================
+            function toEmbedUrl(url) {
+                if (!url) return null;
+                try {
+                    const parsed = new URL(url);
+                    if (parsed.hostname.includes('youtube.com') && parsed.searchParams.get('v')) {
+                        return 'https://www.youtube.com/embed/' + parsed.searchParams.get('v');
+                    }
+                    if (parsed.hostname === 'youtu.be') {
+                        return 'https://www.youtube.com/embed/' + parsed.pathname.slice(1);
+                    }
+                } catch (err) {
+                    return null;
+                }
+                return null;
+            }
+
+            function playLocalFile(file) {
+                if (!file || !localVideo || !embedVideo || !videoFallback) return;
+                try {
+                    const fileUrl = URL.createObjectURL(file);
+                    activeObjectUrls.push(fileUrl);
+                    embedVideo.classList.add('hidden');
+                    embedVideo.src = '';
+                    videoFallback.classList.add('hidden');
+                    localVideo.src = fileUrl;
+                    localVideo.classList.remove('hidden');
+                    localVideo.load();
+                    if (videoStatusNote) videoStatusNote.textContent = 'Playing uploaded video: ' + file.name;
+                } catch (err) {
+                    console.error('Error loading video file:', err);
+                }
+            }
+
+            if (quickVideoUpload) {
+                quickVideoUpload.addEventListener('change', () => {
+                    if (quickVideoUpload.files && quickVideoUpload.files[0]) {
+                        playLocalFile(quickVideoUpload.files[0]);
+                    }
+                });
+            }
+
+            if (localVideo) {
+                localVideo.addEventListener('error', () => {
+                    if (videoFallback) videoFallback.classList.remove('hidden');
+                    if (videoStatusNote) {
+                        videoStatusNote.textContent = 'Offline or blocked video link — tap "+ Upload Video" to play a local clip.';
+                    }
+                });
+            }
+
+            function loadDefaults() {
+                if (cardTitle) cardTitle.textContent = DEFAULT_MESSAGE.title;
+                if (cardMessage) cardMessage.textContent = DEFAULT_MESSAGE.body;
+                if (cardSignature) cardSignature.textContent = DEFAULT_MESSAGE.signature;
+
+                photos = DEFAULT_PHOTOS.map((p) => ({ src: p.src, caption: p.caption, rotate: p.rotate }));
+
+                if (localVideo && DEFAULT_VIDEO_URL) {
+                    localVideo.poster = DEFAULT_VIDEO_POSTER;
+                    localVideo.src = DEFAULT_VIDEO_URL;
+                    localVideo.classList.remove('hidden');
+                    if (videoFallback) videoFallback.classList.add('hidden');
+                }
+                renderGallery();
+            }
+
+            // =========================================================================
+            // 4. CUSTOMIZE MODAL
+            // =========================================================================
+            function openCustomize() {
+                if (!customizeModal) return;
+                if (inputTitle && cardTitle) inputTitle.value = cardTitle.textContent;
+                if (inputMessage && cardMessage) inputMessage.value = cardMessage.textContent;
+                if (inputSignature && cardSignature) inputSignature.value = cardSignature.textContent;
+                customizeModal.classList.remove('hidden');
+            }
+
+            function closeCustomize() {
+                if (customizeModal) customizeModal.classList.add('hidden');
+            }
+
+            if (openCustomizeBtn) openCustomizeBtn.addEventListener('click', openCustomize);
+            if (closeCustomizeBtn) closeCustomizeBtn.addEventListener('click', closeCustomize);
+            if (cancelCustomizeBtn) cancelCustomizeBtn.addEventListener('click', closeCustomize);
+            if (customizeModal) {
+                customizeModal.addEventListener('click', (e) => {
+                    if (e.target === customizeModal) closeCustomize();
+                });
+            }
+
+            if (customizeForm) {
+                customizeForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    if (inputTitle && inputTitle.value.trim() && cardTitle) {
+                        cardTitle.textContent = inputTitle.value.trim();
+                    }
+                    if (inputMessage && inputMessage.value.trim() && cardMessage) {
+                        cardMessage.textContent = inputMessage.value.trim();
+                    }
+                    if (inputSignature && inputSignature.value.trim() && cardSignature) {
+                        cardSignature.textContent = inputSignature.value.trim();
+                    }
+
+                    if (inputPhotos && inputPhotos.files && inputPhotos.files.length > 0) {
+                        handlePhotoFiles(inputPhotos.files);
+                    }
+
+                    if (inputVideoFile && inputVideoFile.files && inputVideoFile.files[0]) {
+                        playLocalFile(inputVideoFile.files[0]);
+                    } else if (inputVideoUrl && inputVideoUrl.value.trim()) {
+                        const rawUrl = inputVideoUrl.value.trim();
+                        const ytEmbed = toEmbedUrl(rawUrl);
+                        if (videoFallback) videoFallback.classList.add('hidden');
+                        if (ytEmbed && embedVideo && localVideo) {
+                            localVideo.classList.add('hidden');
+                            localVideo.pause();
+                            localVideo.src = '';
+                            embedVideo.src = ytEmbed;
+                            embedVideo.classList.remove('hidden');
+                            if (videoStatusNote) videoStatusNote.textContent = 'Playing embedded YouTube video.';
+                        } else if (localVideo && embedVideo) {
+                            embedVideo.classList.add('hidden');
+                            embedVideo.src = '';
+                            localVideo.src = rawUrl;
+                            localVideo.classList.remove('hidden');
+                            localVideo.load();
+                            if (videoStatusNote) videoStatusNote.textContent = 'Playing video from custom URL.';
+                        }
+                    }
+
+                    closeCustomize();
+                });
+            }
+
+            // =========================================================================
+            // 5. OPEN CHEST CELEBRATION & RESET
+            // =========================================================================
+            let revealTimeout = null;
+
+            function showTreasureOverlay() {
+                if (treasureReveal) {
+                    treasureReveal.classList.add('is-visible');
+                    treasureReveal.setAttribute('aria-hidden', 'false');
+                }
+                if (reopenTreasureBtn) reopenTreasureBtn.classList.add('hidden');
+            }
+
+            function hideTreasureOverlay() {
+                if (treasureReveal) {
+                    treasureReveal.classList.remove('is-visible');
+                    treasureReveal.setAttribute('aria-hidden', 'true');
+                }
+                if (isCelebrating && reopenTreasureBtn) {
+                    reopenTreasureBtn.classList.remove('hidden');
+                }
+            }
+
+            if (minimizeTreasureBtn) minimizeTreasureBtn.addEventListener('click', hideTreasureOverlay);
+            if (reopenTreasureBtn) reopenTreasureBtn.addEventListener('click', showTreasureOverlay);
+            if (treasureReveal) {
+                treasureReveal.addEventListener('click', (e) => {
+                    if (e.target === treasureReveal) hideTreasureOverlay();
+                });
+            }
+
+            function triggerCelebration(preview) {
+                if (isCelebrating) return;
+                isCelebrating = true;
+                isPreviewMode = Boolean(preview);
+
+                if (chestStage) chestStage.classList.add('is-open');
+                if (chestCaption) chestCaption.style.opacity = '0';
+
+                if (revealTimeout) clearTimeout(revealTimeout);
+                revealTimeout = setTimeout(() => {
+                    if (isCelebrating) showTreasureOverlay();
+                }, 600);
+
+                if (statusBadge) {
+                    statusBadge.innerHTML =
+                        '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> ' +
+                        (isPreviewMode ? 'Preview Mode &bull; ' : '') +
+                        'Happy New Year 2027!';
+                }
+                if (mainHeading) {
+                    mainHeading.innerHTML = 'Welcome to <span class="gold-shimmer">2027</span>';
+                }
+
+                setDigit(daysEl, 0, 'd');
+                setDigit(hoursEl, 0, 'h');
+                setDigit(minutesEl, 0, 'm');
+                setDigit(secondsEl, 0, 's');
+
+                if (previewBtn) previewBtn.classList.add('hidden');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+
+                launchFireworkBurst(3);
+                fireworkInterval = setInterval(() => {
+                    launchFireworkBurst(Math.random() < 0.38 ? 2 : 1);
+                }, 900);
+            }
+
+            function resetCelebration() {
+                isCelebrating = false;
+                isPreviewMode = false;
+
+                if (fireworkInterval) {
+                    clearInterval(fireworkInterval);
+                    fireworkInterval = null;
+                }
+                if (revealTimeout) {
+                    clearTimeout(revealTimeout);
+                    revealTimeout = null;
+                }
+
+                if (chestStage) chestStage.classList.remove('is-open');
+                if (treasureReveal) {
+                    treasureReveal.classList.remove('is-visible');
+                    treasureReveal.setAttribute('aria-hidden', 'true');
+                }
+                if (reopenTreasureBtn) reopenTreasureBtn.classList.add('hidden');
+                if (chestCaption) chestCaption.style.opacity = '1';
+
+                if (statusBadge) {
+                    statusBadge.innerHTML =
+                        '<span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span> ' +
+                        'Locked Until &bull; Jan 1, 2027 &bull; 12:00 AM';
+                }
+                if (mainHeading) {
+                    mainHeading.innerHTML = 'New Year <span class="gold-shimmer">2027</span> Treasure';
+                }
+
+                if (resetBtn) resetBtn.classList.add('hidden');
+                if (previewBtn) previewBtn.classList.remove('hidden');
+
+                rockets = [];
+                updateCountdown();
+            }
+
+            if (previewBtn) previewBtn.addEventListener('click', () => triggerCelebration(true));
+            if (resetBtn) resetBtn.addEventListener('click', resetCelebration);
+
+            // =========================================================================
+            // 6. COUNTDOWN TIMER LOOP
+            // =========================================================================
+            function updateCountdown() {
+                if (isPreviewMode) return;
+                const diff = TARGET_DATE - Date.now();
+                if (diff <= 0) {
+                    triggerCelebration(false);
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                setDigit(daysEl, days, 'd');
+                setDigit(hoursEl, hours, 'h');
+                setDigit(minutesEl, minutes, 'm');
+                setDigit(secondsEl, seconds, 's');
+            }
+
+            // =========================================================================
+            // 7. HTML5 CANVAS: TWINKLING SPARKLES & FIREWORKS
+            // =========================================================================
+            const canvas = document.getElementById('sky-canvas');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+
+            let width = 0;
+            let height = 0;
+            let stars = [];
+            let rockets = [];
+            let particles = [];
+
+            const FIREWORK_COLORS = [
+                '#b5345c',
+                '#d4af37',
+                '#e0115f',
+                '#b76e79',
+                '#ff6f91',
+                '#ffffff',
+                '#8c2143'
+            ];
+
+            function resizeCanvas() {
+                if (!canvas) return;
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                stars = [];
+                const count = Math.min(180, Math.floor((width * height) / 7000));
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 1.6 + 0.3,
+                        speed: Math.random() * 0.02 + 0.006,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            class Rocket {
+                constructor(startX, targetY) {
+                    this.x = startX != null ? startX : (width * 0.14 + Math.random() * width * 0.72);
+                    this.y = height + 10;
+                    this.targetY = targetY != null ? targetY : (height * 0.12 + Math.random() * height * 0.35);
+                    this.vx = (Math.random() - 0.5) * 1.8;
+                    this.vy = -(Math.random() * 3.5 + 8.5);
+                    this.color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+                    this.trail = [];
+                    this.exploded = false;
+                }
+
+                update() {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 8) this.trail.shift();
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += 0.06;
+                    if (this.y <= this.targetY || this.vy >= -0.8) {
+                        this.explode();
+                        this.exploded = true;
+                    }
+                }
+
+                explode() {
+                    const count = 58 + Math.floor(Math.random() * 42);
+                    const secondary = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+                    for (let i = 0; i < count; i++) {
+                        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                        const speed = Math.random() * 5.2 + 1.4;
+                        particles.push(new Particle(this.x, this.y, angle, speed, Math.random() < 0.7 ? this.color : secondary));
+                    }
+                }
+
+                draw() {
+                    for (let i = 0; i < this.trail.length; i++) {
+                        const p = this.trail[i];
+                        const alpha = (i + 1) / this.trail.length;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 2 * alpha, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(212, 175, 55, ' + (alpha * 0.7) + ')';
+                        ctx.fill();
+                    }
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                }
+            }
+
+            class Particle {
+                constructor(x, y, angle, speed, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.color = color;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.016 + 0.011;
+                    this.friction = 0.965;
+                    this.gravity = 0.075;
+                    this.radius = Math.random() * 2.2 + 1;
+                    this.trail = [];
+                }
+
+                update() {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 5) this.trail.shift();
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+                }
+
+                draw() {
+                    if (this.alpha <= 0) return;
+                    if (this.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        ctx.lineTo(this.x, this.y);
+                        ctx.strokeStyle = this.color;
+                        ctx.globalAlpha = this.alpha * 0.45;
+                        ctx.lineWidth = this.radius * 0.8;
+                        ctx.stroke();
+                    }
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = Math.max(0, this.alpha);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            function launchFireworkBurst(count) {
+                const n = count || 1;
+                for (let i = 0; i < n; i++) {
+                    setTimeout(() => rockets.push(new Rocket()), i * 180);
+                }
+            }
+
+            window.addEventListener('click', (e) => {
+                if (!isCelebrating) return;
+                if (e.target.closest('button, input, textarea, label, video, iframe, a')) return;
+                rockets.push(new Rocket(e.clientX, Math.min(e.clientY, height * 0.6)));
+            });
+
+            function animateSky() {
+                if (!ctx) return;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.fillStyle = isCelebrating ? 'rgba(255, 228, 238, 0.28)' : 'rgba(255, 234, 242, 0.42)';
+                ctx.fillRect(0, 0, width, height);
+
+                const time = Date.now() * 0.001;
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(time * s.speed * 100 + s.phase));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = (i % 3 === 0)
+                        ? 'rgba(212, 175, 55, ' + (twinkle * 0.55) + ')'
+                        : 'rgba(255, 255, 255, ' + (twinkle * 0.9) + ')';
+                    ctx.fill();
+                }
+
+                for (let i = rockets.length - 1; i >= 0; i--) {
+                    rockets[i].update();
+                    rockets[i].draw();
+                    if (rockets[i].exploded) rockets.splice(i, 1);
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update();
+                    particles[i].draw();
+                    if (particles[i].alpha <= 0) particles.splice(i, 1);
+                }
+
+                requestAnimationFrame(animateSky);
+            }
+
+            // Initialize everything safely
+            window.addEventListener('resize', resizeCanvas);
+            loadDefaults();
+            resizeCanvas();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            animateSky();
+        });
+    </script>
+</body>
+</html>
+
+<divr></div>
